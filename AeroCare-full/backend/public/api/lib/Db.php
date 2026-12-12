@@ -22,6 +22,8 @@ function db(): PDO
         } catch (PDOException $e) {
             Http::error('Database connection failed: ' . Http::dbMessage($e), 500);
         }
+        // Match PHP string literals to the selected database's collation.
+        $pdo->exec('SET SESSION collation_connection = @@collation_database');
         $pdo->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION'");
     }
 
