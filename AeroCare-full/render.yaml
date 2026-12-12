@@ -1,0 +1,34 @@
+# Render Blueprint for the AeroCare API.
+#
+# 1. Push this repository to GitHub.
+# 2. Render Dashboard -> New -> Blueprint -> select the repo.
+# 3. Fill the four AEROCARE_DB_* values from an external MySQL provider
+#    (Railway MySQL, Aiven, Clever Cloud, PlanetScale MySQL-compatible, ...).
+# 4. Set AEROCARE_CORS_ORIGINS to your deployed frontend origin.
+#
+# Render does not offer managed MySQL, so the database is external.
+services:
+  - type: web
+    name: aerocare-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: AEROCARE_DB_HOST
+        sync: false
+      - key: AEROCARE_DB_PORT
+        sync: false
+      - key: AEROCARE_DB_NAME
+        sync: false
+      - key: AEROCARE_DB_USER
+        sync: false
+      - key: AEROCARE_DB_PASS
+        sync: false
+      - key: AEROCARE_AUTH_SECRET
+        generateValue: true
+      - key: AEROCARE_CORS_ORIGINS
+        sync: false
+      - key: AEROCARE_TIMEZONE
+        value: Asia/Dhaka

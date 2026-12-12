@@ -1,0 +1,43 @@
+# AeroCare backend + MariaDB for local or VPS deployment.
+# Run from the repository root:
+#   docker compose up --build
+# then open the frontend (see frontend/README.md) or call
+#   http://localhost:8080/api/health
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass
+      MARIADB_DATABASE: aerocare
+      MARIADB_USER: aerocare
+      MARIADB_PASSWORD: aerocarepass
+    volumes:
+      - aerocare_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      AEROCARE_DB_HOST: db
+      AEROCARE_DB_PORT: "3306"
+      AEROCARE_DB_NAME: aerocare
+      AEROCARE_DB_USER: aerocare
+      AEROCARE_DB_PASS: aerocarepass
+      AEROCARE_CORS_ORIGINS: "*"
+      AEROCARE_AUTH_SECRET: local-compose-secret-change-me
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  aerocare_db:

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node frontend/build-config.mjs",
+  "outputDirectory": "frontend",
+  "cleanUrls": true,
+  "trailingSlash": false
+}

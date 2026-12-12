@@ -1,0 +1,11 @@
+{
+  "name": "aerocare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun dev-server.mjs",
+    "dev:frontend": "bun dev-server.mjs",
+    "dev:api": "php -S 127.0.0.1:8000 -t backend/public backend/router.php",
+    "build:config": "node frontend/build-config.mjs"
+  }
+}
