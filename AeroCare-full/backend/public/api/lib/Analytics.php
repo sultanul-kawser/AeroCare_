@@ -14,7 +14,7 @@ function dashboard_data(): array
         'due_components'   => (int) db_scalar('SELECT COUNT(*) FROM v_component_life WHERE life_used_pct >= 90'),
         'low_stock'        => (int) db_scalar(
             "SELECT COUNT(*) FROM v_inventory_status
-              WHERE stock_state COLLATE utf8mb4_unicode_ci <> _utf8mb4'Healthy' COLLATE utf8mb4_unicode_ci"
+              WHERE BINARY stock_state <> BINARY 'Healthy'"
         ),
         'total_cost'       => (float) db_scalar("SELECT COALESCE(SUM(total_cost),0) FROM work_orders WHERE status = 'Closed'"),
         'overdue_tasks'    => (int) db_scalar("SELECT COUNT(*) FROM v_maintenance_due WHERE due_status = 'Overdue'"),
@@ -50,7 +50,7 @@ function dashboard_data(): array
         "SELECT * FROM v_maintenance_due WHERE completed_at IS NULL ORDER BY due_date ASC LIMIT 10"
     );
     $inventory = db_all(
-        "SELECT * FROM v_inventory_status WHERE stock_state COLLATE utf8mb4_unicode_ci <> _utf8mb4'Healthy' COLLATE utf8mb4_unicode_ci
+        "SELECT * FROM v_inventory_status WHERE BINARY stock_state <> BINARY 'Healthy'
           ORDER BY (stock_qty - min_stock) ASC LIMIT 8"
     );
     $costTrend = db_all(
