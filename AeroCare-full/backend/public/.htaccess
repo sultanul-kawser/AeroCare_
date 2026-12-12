@@ -1,0 +1,22 @@
+# AeroCare API document root.
+# Point the backend virtual host / subdomain here: backend/public
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_authz_core.c>
+  Require all granted
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^api/lib/ - [F,L]
+  RewriteRule ^api/?$ api/index.php [QSA,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^api/(.*)$ api/index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
