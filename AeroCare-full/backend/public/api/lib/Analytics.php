@@ -12,7 +12,10 @@ function dashboard_data(): array
         'critical_alerts'  => (int) db_scalar("SELECT COUNT(*) FROM alerts WHERE status IN ('Open','Acknowledged') AND severity = 'Critical'"),
         'open_work_orders' => (int) db_scalar("SELECT COUNT(*) FROM work_orders WHERE status NOT IN ('Closed','Void')"),
         'due_components'   => (int) db_scalar('SELECT COUNT(*) FROM v_component_life WHERE life_used_pct >= 90'),
-        'low_stock'        => (int) db_scalar('SELECT COUNT(*) FROM v_inventory_status WHERE stock_state <> \'Healthy\''),
+        'low_stock'        => (int) db_scalar(
+            "SELECT COUNT(*) FROM v_inventory_status
+              WHERE stock_state COLLATE utf8mb4_unicode_ci <> _utf8mb4'Healthy' COLLATE utf8mb4_unicode_ci"
+        ),
         'total_cost'       => (float) db_scalar("SELECT COALESCE(SUM(total_cost),0) FROM work_orders WHERE status = 'Closed'"),
         'overdue_tasks'    => (int) db_scalar("SELECT COUNT(*) FROM v_maintenance_due WHERE due_status = 'Overdue'"),
         'fleet_health'     => (float) db_scalar('SELECT COALESCE(ROUND(AVG(health_score),1),0) FROM v_aircraft_health'),
@@ -47,7 +50,7 @@ function dashboard_data(): array
         "SELECT * FROM v_maintenance_due WHERE completed_at IS NULL ORDER BY due_date ASC LIMIT 10"
     );
     $inventory = db_all(
-        "SELECT * FROM v_inventory_status WHERE stock_state <> 'Healthy'
+        "SELECT * FROM v_inventory_status WHERE stock_state COLLATE utf8mb4_unicode_ci <> _utf8mb4'Healthy' COLLATE utf8mb4_unicode_ci
           ORDER BY (stock_qty - min_stock) ASC LIMIT 8"
     );
     $costTrend = db_all(
