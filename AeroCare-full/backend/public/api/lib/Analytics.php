@@ -140,7 +140,7 @@ function lookups(): array
 function report_catalog(): array
 {
     return [
-        ['key' => 'component-risk',    'title' => 'Component risk',        'description' => 'Life used includes hours, cycles and calendar time. Expired parts are Critical with a minimum score of 80.'],
+        ['key' => 'component-risk',    'title' => 'Component risk',        'description' => 'Life used reflects hour/cycle use; calendar-expired parts show 100% and Critical, with a minimum score of 80.'],
         ['key' => 'aircraft-health',   'title' => 'Aircraft health',       'description' => 'Health score, alerts and airworthiness blockers.'],
         ['key' => 'sensor-trend',      'title' => 'Sensor trend',          'description' => 'Window functions: moving average, delta and deviation.'],
         ['key' => 'failure-statistics','title' => 'Failure statistics',    'description' => 'Failures per component type and mean time between failures.'],
@@ -157,8 +157,8 @@ function report_rows(string $name, array $query): array
 {
     switch ($name) {
         case 'component-risk':
-            return db_all('SELECT component_id, serial_number, type_name, registration, component_status, life_state, life_used_pct, remaining_days, failure_count, open_alert_count,
-                                  risk_score, risk_class, risk_explanation
+            return db_all('SELECT component_id, serial_number, type_name, registration, component_status, life_state, CASE WHEN life_state = 'Expired' THEN 100.0 ELSE life_used_pct END AS life_used_pct, remaining_days, failure_count, open_alert_count,
+                                  CASE WHEN life_state = 'Expired' THEN GREATEST(risk_score, 80) ELSE risk_score END AS risk_score, CASE WHEN life_state = 'Expired' THEN 'Critical' ELSE risk_class END AS risk_class, risk_explanation
                              FROM v_component_risk
                             ORDER BY risk_score DESC LIMIT 200');
 
