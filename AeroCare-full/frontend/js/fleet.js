@@ -180,7 +180,7 @@ async function aircraftDetail(id) {
         <thead><tr><th>Serial</th><th>Type</th><th>Position</th><th>Life used</th><th>Remaining</th><th>Risk</th></tr></thead>
         <tbody>${components.map((c) => `<tr>
           <td class="strong">${esc(c.serial_number)}</td><td>${esc(c.type_name)}</td><td>${esc(c.mount_position || '—')}</td>
-          <td style="min-width:110px">${progressPct(c.life_used_pct)}</td><td>${num(c.remaining_hours, 1)} h</td><td>${badge(c.risk_class || 'Low')}</td>
+          <td style="min-width:110px">${progressPct(c.life_used_pct)}</td><td>${num(c.remaining_hours, 1)} h</td><td>${badge(c.risk_class || '—')}</td>
         </tr>`).join('')}</tbody></table></div>` : emptyState('No installed components')}
 
       <div class="section-title"><h4>Work orders (${workOrders.length})</h4></div>
