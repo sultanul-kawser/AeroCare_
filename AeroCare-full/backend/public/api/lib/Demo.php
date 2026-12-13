@@ -240,18 +240,18 @@ function demo_run(array $user): array
     );
 
     // ---------------------------------------------------------------
-    // 4. Now the same release call succeeds.
+    if (!empty($alert['id'])) { $demoAlert = db_one('SELECT id, status FROM alerts WHERE id = ?', [(int) $alert['id']]); if ($demoAlert && in_array($demoAlert['status'], ['Open', 'Acknowledged'], true)) { db_call('sp_resolve_alert', [(int) $alert['id'], (int) $user['id'], 'Resolved after scripted vibration rectification']); } } // 4. Now the same release call succeeds.
     // ---------------------------------------------------------------
-    db_call('sp_release_aircraft', [$aircraftId, (int) $user['id']]);
+    $releaseError = null; try { db_call('sp_release_aircraft', [$aircraftId, (int) $user['id']]); } catch (PDOException $e) { $releaseError = Http::dbMessage($e); }
     $released = db_one('SELECT id, registration, status FROM aircraft WHERE id = ?', [$aircraftId]);
     demo_step(
         $steps,
         'release',
-        'Aircraft released',
-        'All blockers were cleared, so sp_release_aircraft moved ' . $released['registration']
-            . ' back to ' . $released['status'] . '.',
+        $releaseError === null ? 'Aircraft released' : 'Release blocked by another airworthiness issue',
+        $releaseError === null ? 'All blockers were cleared; aircraft released to service.' : 'Release remains blocked: ' . $releaseError,
+            
         $released,
-        $released['status'] === 'In Service'
+        $releaseError === null && $released['status'] === 'In Service'
     );
 
     // ---------------------------------------------------------------
