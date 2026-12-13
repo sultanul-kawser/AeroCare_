@@ -160,7 +160,7 @@ PAGES.audit = async function renderAudit(main) {
 PAGES.demo = async function renderDemo(main) {
   const data = await api('GET', '/demo/state');
   const canRun = roleIn(['Admin', 'Engineer']);
-  const canReset = state.user.role === 'Admin';
+
 
   main.innerHTML = `
     <section class="demo-banner">
@@ -172,7 +172,7 @@ PAGES.demo = async function renderDemo(main) {
       </div>
       <div class="page-actions" style="flex-direction:column;align-items:stretch">
         ${canRun ? '<button class="btn btn-primary" id="run-demo">▶ Run demo</button>' : ''}
-        ${canReset ? '<button class="btn btn-danger btn-sm" id="reset-demo">Reset database</button>' : ''}
+
       </div>
     </section>
 
@@ -321,7 +321,7 @@ function renderDemoIntro(data) {
       <div class="step-body"><b>${esc(title)}</b><p>${esc(detail)}</p></div>
     </div>`).join('')}
     <div class="form-note" style="margin-top:6px">
-      Demo aircraft <b>${esc(data.health?.registration || '')}</b> · component #1 · technician #2 · inspector #7 · part #1. Administrative users can run and reset the scenario.
+      Demo aircraft <b>${esc(data.health?.registration || '')}</b> · component #1 · technician #2 · inspector #7 · part #1. Administrative users can run the scenario.
     </div>
   </div>`;
 }
