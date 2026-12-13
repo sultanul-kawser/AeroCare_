@@ -370,7 +370,7 @@ PAGES.monitoring = async function renderMonitoring(main) {
     <div class="grid-2">
       <div class="panel">
         <div class="panel-head"><div><h3>Sensor trend</h3><p>Latest readings with 5-point moving average</p></div><span class="chip" id="trend-chip">—</span></div>
-        <div class="panel-body"><div class="chart-box lg"><canvas id="chart-trend"></canvas></div></div>
+        <div class="panel-body"><div id="trend-chart-area" class="chart-box lg"><canvas id="chart-trend"></canvas></div></div>
       </div>
       <div class="panel">
         <div class="panel-head"><div><h3>Reading ledger</h3><p>Most recent first</p></div></div>
@@ -389,12 +389,12 @@ PAGES.monitoring = async function renderMonitoring(main) {
         <div><b>${num(component.risk_score, 1)}</b><span>Risk score</span></div>
         <div><b>${latest ? num(latest.reading_value, 2) : '—'}</b><span>Latest ${latest ? esc(latest.unit) : 'value'}</span></div>
       </div>` : '';
-    $('#trend-chip').textContent = latest ? badge(latest.reading_status) : 'No readings';
+    $('#trend-chip').innerHTML = latest ? badge(latest.reading_status) : 'No readings';
 
     const ordered = [...readings].reverse();
     const sensors = [...new Set(ordered.map((r) => r.sensor_type))];
     const palette = { vibration: '#dc2626', temperature: '#ea580c', oil_pressure: '#7c5cbf', hydraulic_pressure: '#6d8fe0' };
-    chart('chart-trend', {
+    const chartArea = $('#trend-chart-area'); if (!ordered.length) { chartArea.innerHTML = emptyState('No sensor readings yet', 'This component has no recorded monitoring history. Record a reading to start its trend graph.'); $('#reading-table').innerHTML = emptyState('No readings for this component'); return; } chartArea.innerHTML = '<canvas id="chart-trend"></canvas>'; chart('chart-trend', {
       type: 'line',
       data: {
         labels: ordered.map((r) => new Date(String(r.recorded_at).replace(' ', 'T')).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })),
