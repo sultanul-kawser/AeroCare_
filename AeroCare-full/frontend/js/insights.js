@@ -266,8 +266,8 @@ PAGES.demo = async function renderDemo(main) {
       destroyCharts();
       paintState(result.state);
       await refreshLookups();
-      $('#demo-status').textContent = 'Demo finished. Aircraft released and work order ' + (result.steps.find((s) => s.key === 'work-order')?.data?.wo_number || '') + ' closed.';
-      toast('Demo completed end-to-end', 'success', 6000);
+      const workOrderNumber = result.steps.find((s) => s.key === 'work-order')?.data?.wo_number || ''; const released = result.steps.find((s) => s.key === 'release')?.success; $('#demo-status').textContent = released ? 'Demo finished. Aircraft released and work order ' + workOrderNumber + ' closed.' : 'Demo work order ' + workOrderNumber + ' closed, but the aircraft remains grounded because another release blocker is open.';
+      toast(released ? 'Demo completed end-to-end' : 'Demo completed with an airworthiness blocker', released ? 'success' : 'warn', 7000);
     } catch (error) {
       $('#demo-status').textContent = 'Demo failed: ' + error.message;
       toast(error.message, 'error', 9000);
