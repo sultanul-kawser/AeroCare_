@@ -158,7 +158,7 @@ function report_rows(string $name, array $query): array
     switch ($name) {
         case 'component-risk':
             return db_all('SELECT component_id, serial_number, type_name, registration, component_status, life_state, CASE WHEN life_state = \'Expired\' THEN 100.0 ELSE life_used_pct END AS life_used_pct, remaining_days, failure_count, open_alert_count,
-                                  CASE WHEN life_state = \'Expired\' THEN GREATEST(risk_score, 80) ELSE risk_score END AS risk_score, CASE WHEN life_state = \'Expired\' THEN \'Critical\' ELSE risk_class END AS risk_class, risk_explanation
+                                  CASE WHEN life_state = \'Expired\' THEN GREATEST(risk_score, 80) ELSE risk_score END AS risk_score, CASE WHEN life_state = \'Expired\' THEN \'Critical\' ELSE risk_class END AS risk_class, CASE WHEN life_state = \'Expired\' THEN \'Expired component; life used is normalized to 100%; risk score is at least 80.\' ELSE risk_explanation END AS risk_explanation
                              FROM v_component_risk
                             ORDER BY risk_score DESC LIMIT 200');
 
