@@ -24,7 +24,7 @@ declare(strict_types=1);
  *   POST   /api/flights
  *   GET    /api/readings | POST /api/readings
  *   POST   /api/components/{id}/{install|remove}
- *   GET    /api/demo/state | POST /api/demo/run | POST /api/demo/reset
+ *   GET    /api/demo/state | POST /api/demo/run
  */
 
 require __DIR__ . '/bootstrap.php';
@@ -298,7 +298,7 @@ try {
     }
     if ($segments === ['demo', 'reset'] && $method === 'POST') {
         require_login();
-        Http::ok(demo_reset($user));
+        throw new ApiException('API endpoint not found: /demo/reset', 404);
     }
 
     throw new ApiException('API endpoint not found: /' . implode('/', $segments), 404);
