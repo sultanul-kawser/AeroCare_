@@ -11,7 +11,7 @@ PAGES.dashboard = async function renderDashboard(main) {
     {
       label: 'Fleet health', icon: '◈', color: '#7c5cbf', soft: '#efe9fb',
       value: num(k.fleet_health, 1) + '<small> / 100</small>',
-      foot: `${k.in_service} of ${k.aircraft_total} aircraft in service`,
+      foot: `${k.in_service} of ${k.aircraft_total} marked In Service (fleet status)`,
     },
     {
       label: 'Open alerts', icon: '⚠', color: '#dc2626', soft: '#feecec',
@@ -38,9 +38,9 @@ PAGES.dashboard = async function renderDashboard(main) {
         <p>Health is computed from open alerts, overdue maintenance, expired components and component life.</p>
       </div>
       <div class="hero-stats">
-        <div class="hero-stat good"><b>${k.in_service}</b><span>In service</span></div>
-        <div class="hero-stat warn"><b>${k.maintenance}</b><span>Maintenance</span></div>
-        <div class="hero-stat bad"><b>${k.grounded}</b><span>Grounded</span></div>
+        <div class="hero-stat good"><b>${k.in_service}</b><span>Fleet status: In Service</span></div>
+        <div class="hero-stat warn"><b>${k.maintenance}</b><span>Fleet status: Maintenance</span></div>
+        <div class="hero-stat bad"><b>${k.grounded}</b><span>Fleet status: Grounded</span></div>
         <div class="hero-stat"><b>${money(k.total_cost).replace('.00', '')}</b><span>Closed WO cost</span></div>
       </div>
     </section>
@@ -57,7 +57,7 @@ PAGES.dashboard = async function renderDashboard(main) {
     <section class="grid-2">
       <div class="panel">
         <div class="panel-head">
-          <div><h3>Fleet readiness</h3><p>Health score and airworthiness blockers per aircraft</p></div>
+          <div><h3>Fleet readiness</h3><p>Fleet status is recorded; the release check shows whether current rules allow dispatch.</p></div>
           <div class="panel-tools"><button class="btn btn-ghost btn-xs" data-link="fleet">Full fleet</button></div>
         </div>
         <div class="panel-body flush">${fleetReadiness(data.aircraft)}</div>
@@ -205,13 +205,13 @@ PAGES.dashboard = async function renderDashboard(main) {
 function fleetReadiness(rows) {
   if (!rows.length) return emptyState('No aircraft');
   return `<div class="table-wrap"><table class="data">
-    <thead><tr><th>Aircraft</th><th>Status</th><th>Health</th><th class="num">Alerts</th><th>Airworthiness</th><th></th></tr></thead>
+    <thead><tr><th>Aircraft</th><th>Fleet status</th><th>Health</th><th class="num">Alerts</th><th>Flight release check</th><th></th></tr></thead>
     <tbody>${rows.map((a) => `<tr>
       <td><span class="strong">${esc(a.registration)}</span><span class="sub">${esc(a.model_name)}</span></td>
       <td>${badge(a.status)}</td>
       <td style="min-width:120px">${healthBar(a.health_score)}</td>
       <td class="num">${a.open_alerts}${a.critical_alerts ? ` <span class="badge badge-critical">${a.critical_alerts} crit</span>` : ''}</td>
-      <td>${a.airworthy == 1 ? badge('Airworthy') : `<span class="badge badge-grounded" title="${attr(a.blockers || '')}">Blocked</span>`}</td>
+      <td>${a.airworthy == 1 ? badge('Release allowed', 'badge-low') : `<span class="badge badge-grounded" title="${attr(a.blockers || '')}">Release blocked</span>`}</td>
       <td class="right"><button class="btn btn-ghost btn-xs" data-aircraft="${a.aircraft_id}">Open</button></td>
     </tr>`).join('')}</tbody>
   </table></div>`;
@@ -233,7 +233,7 @@ function topRisk(rows) {
 function openWorkOrders(rows) {
   if (!rows.length) return emptyState('No open work orders', 'The fleet has no outstanding maintenance.');
   return `<div class="table-wrap"><table class="data">
-    <thead><tr><th>Work order</th><th>Status</th><th>Priority</th><th>Technician</th></tr></thead>
+    <thead><tr><th>Work order</th><th>Fleet status</th><th>Priority</th><th>Technician</th></tr></thead>
     <tbody>${rows.map((wo) => `<tr>
       <td><span class="strong">${esc(wo.wo_number)}</span><span class="sub">${esc(wo.registration)} · ${esc(wo.title)}</span></td>
       <td>${badge(wo.status)}</td>
