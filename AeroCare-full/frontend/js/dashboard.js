@@ -233,7 +233,7 @@ function topRisk(rows) {
 function openWorkOrders(rows) {
   if (!rows.length) return emptyState('No open work orders', 'The fleet has no outstanding maintenance.');
   return `<div class="table-wrap"><table class="data">
-    <thead><tr><th>Work order</th><th>Fleet status</th><th>Priority</th><th>Technician</th></tr></thead>
+    <thead><tr><th>Work order</th><th>Status</th><th>Priority</th><th>Technician</th></tr></thead>
     <tbody>${rows.map((wo) => `<tr>
       <td><span class="strong">${esc(wo.wo_number)}</span><span class="sub">${esc(wo.registration)} · ${esc(wo.title)}</span></td>
       <td>${badge(wo.status)}</td>
