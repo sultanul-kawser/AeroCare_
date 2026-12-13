@@ -212,7 +212,7 @@ try {
                     [$id]
                 ),
                 'alerts' => db_all('SELECT * FROM alerts WHERE aircraft_id = ? ORDER BY id DESC LIMIT 30', [$id]),
-                'components' => db_all('SELECT * FROM v_component_life WHERE aircraft_id = ?', [$id]),
+                'components' => db_all('SELECT * FROM v_component_risk WHERE aircraft_id = ?', [$id]),
                 'flights' => db_all(
                     'SELECT * FROM flights WHERE aircraft_id = ? ORDER BY flight_date DESC LIMIT 20',
                     [$id]
